@@ -12,6 +12,8 @@ import {
   login,
   getProfile,
   PROFILE_TYPES,
+  sendGuardianOtp,
+  verifyGuardianOtp,
 } from "@/v2/lib/auth-api";
 import {
   fetchOrganizerList,
@@ -44,14 +46,14 @@ type Category = "organization" | "individual" | "school";
  */
 type Step = "get-started" | "welcome" | "phone-verify" | "otp-verify" | "create-profile";
 
-/** Demo sponsor list used by the "Select Name of Sponsor" dropdown. */
-const SPONSORS = [
-  "Acme Corporation",
-  "BrightFuture Foundation",
-  "Green Valley School",
-  "Nova University",
-  "Wellness First Pvt. Ltd.",
-];
+// Same rule as the mobile app: under 10 can't sign up, 10-18 need a
+// parent/guardian to confirm with an OTP.
+const MIN_SIGNUP_AGE = 10;
+const GUARDIAN_MAX_AGE = 18;
+const needsGuardian = (age: string) => {
+  const n = Number(age);
+  return age !== "" && Number.isFinite(n) && n >= MIN_SIGNUP_AGE && n <= GUARDIAN_MAX_AGE;
+};
 
 function SignupPage() {
   const navigate = useV2Navigate();
@@ -83,6 +85,7 @@ function SignupPage() {
   const [confirmPassword, setConfirmPassword] = useState("");
   const [notRobot, setNotRobot] = useState(false);
   const [submitting, setSubmitting] = useState(false);
+  const [guardianVerified, setGuardianVerified] = useState(false);
 
   // Live API dropdown states
   const [organizerList, setOrganizerList] = useState<OrganizerItem[]>([]);
@@ -111,6 +114,15 @@ function SignupPage() {
       setStep("create-profile");
     }
   }, [searchParams.mobile, searchParams.country_code, searchParams.mobile_verified_token]);
+
+  // Deep link from the old site: /sponsersignup -> ?type=organization, /individualsignup -> ?type=individual
+  useEffect(() => {
+    const t = searchParams.type;
+    if ((t === "organization" || t === "individual" || t === "school") && step === "get-started" && !searchParams.mobile_verified_token) {
+      handleCategory(t);
+    }
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [searchParams.type]);
 
   /** Route each category to the right next step. */
   const handleCategory = (c: Category) => {
@@ -213,6 +225,11 @@ function SignupPage() {
     if (!nickName.trim()) { toast.error("Please choose a nick name."); return; }
     if (!profileTypeId) { toast.error("Please select a profile type."); return; }
     if (!age || Number(age) <= 0) { toast.error("Please enter a valid age."); return; }
+    if (Number(age) < MIN_SIGNUP_AGE) { toast.error(`You must be at least ${MIN_SIGNUP_AGE} years old to sign up.`); return; }
+    if (needsGuardian(age) && !guardianVerified) {
+      toast.error("Please get your parent or guardian to verify with the OTP first.");
+      return;
+    }
     if (!gender) { toast.error("Please select a gender."); return; }
     if (!username.trim()) { toast.error("Please choose a username."); return; }
     if (!password.trim()) { toast.error("Please enter a password."); return; }
@@ -235,7 +252,8 @@ function SignupPage() {
         language: 1,
         device_token: "",
         mobile_verified_token: mobileVerifiedToken || searchParams.mobile_verified_token || "",
-        ...(happiCode ? { happimyndCode: happiCode } : {}),
+        ...(happiCode ? { happimyndCode: happiCode.trim() } : {}),
+        ...(happiCode && /^\d+$/.test(sponsor) ? { organization_id: Number(sponsor) } : {}),
       });
 
       const token =
@@ -407,6 +425,8 @@ function SignupPage() {
                   setProfileTypeId={setProfileTypeId}
                   age={age}
                   setAge={setAge}
+                  guardianVerified={guardianVerified}
+                  setGuardianVerified={setGuardianVerified}
                   gender={gender}
                   setGender={setGender}
                   username={username}
@@ -657,14 +677,12 @@ function WelcomeStep({
               <option value="" disabled>Select a sponsor organization</option>
               {organizers && organizers.length > 0 ? (
                 organizers.map((o) => (
-                  <option key={o.id} value={o.name}>
+                  <option key={o.id} value={String(o.id)}>
                     {o.name}
                   </option>
                 ))
               ) : (
-                SPONSORS.map((s) => (
-                  <option key={s} value={s}>{s}</option>
-                ))
+                <option value="" disabled>Loading organisations…</option>
               )}
             </select>
             <ChevronDown className="pointer-events-none absolute right-3.5 top-1/2 h-4 w-4 -translate-y-1/2 text-muted-foreground" />
@@ -704,6 +722,8 @@ function CreateProfileStep(props: {
   setProfileTypeId: (v: string) => void;
   age: string;
   setAge: (v: string) => void;
+  guardianVerified: boolean;
+  setGuardianVerified: (v: boolean) => void;
   gender: string;
   setGender: (v: string) => void;
   username: string;
@@ -723,6 +743,7 @@ function CreateProfileStep(props: {
     nickName, setNickName,
     profileTypeId, setProfileTypeId,
     age, setAge,
+    guardianVerified, setGuardianVerified,
     gender, setGender,
     username, setUsername,
     password, setPassword,
@@ -834,6 +855,14 @@ function CreateProfileStep(props: {
           </div>
         </div>
 
+        {needsGuardian(age) && (
+          <GuardianConsent
+            verified={guardianVerified}
+            setVerified={setGuardianVerified}
+            fieldClass={fieldClass}
+          />
+        )}
+
         <div>
           <label htmlFor="username" className="mb-1 block text-xs font-semibold text-foreground/80">
             Username *
@@ -911,6 +940,143 @@ function CreateProfileStep(props: {
         </Button>
       </form>
     </>
+  );
+}
+
+/* ---------------------------------------------------- Guardian consent */
+
+/**
+ * Users aged 10-18 need a parent or guardian to confirm sign-up with an OTP
+ * sent to the parent's mobile or email (the mobile app's ParentOtp flow).
+ */
+function GuardianConsent(props: {
+  verified: boolean;
+  setVerified: (v: boolean) => void;
+  fieldClass: string;
+}) {
+  const { verified, setVerified, fieldClass } = props;
+  const [method, setMethod] = useState<"mobile" | "email">("mobile");
+  const [contact, setContact] = useState("");
+  const [sessionId, setSessionId] = useState("");
+  const [otp, setOtp] = useState("");
+  const [sending, setSending] = useState(false);
+  const [verifying, setVerifying] = useState(false);
+
+  const trimmed = contact.trim();
+  const contactValid =
+    method === "mobile" ? /^\d{10}$/.test(trimmed) : /^[^\s@]+@[^\s@]+\.[^\s@]+$/.test(trimmed);
+
+  const changeContact = (value: string) => {
+    setContact(value);
+    // A new number/email needs a fresh OTP
+    setSessionId("");
+    setOtp("");
+    setVerified(false);
+  };
+
+  const send = async () => {
+    if (!contactValid) {
+      toast.error(method === "mobile" ? "Enter your parent's 10-digit mobile number." : "Enter your parent's email address.");
+      return;
+    }
+    setSending(true);
+    const id = `${Date.now()}${Math.random().toString(36).slice(2, 8)}`;
+    const res = await sendGuardianOtp({
+      type: method,
+      sessionId: id,
+      ...(method === "mobile" ? { mobile: trimmed } : { email: trimmed }),
+    });
+    setSending(false);
+    if (res && res.status === "success") {
+      setSessionId(id);
+      setOtp("");
+      toast.success(res.message ?? "OTP sent to your parent or guardian.");
+    } else {
+      toast.error(res?.message ?? "Couldn't send the OTP. Please try again.");
+    }
+  };
+
+  const verify = async () => {
+    if (!/^\d{6}$/.test(otp)) { toast.error("Enter the 6-digit OTP."); return; }
+    setVerifying(true);
+    const res = await verifyGuardianOtp(sessionId, otp);
+    setVerifying(false);
+    if (res && res.status === "success") {
+      setVerified(true);
+      toast.success("Parent or guardian verified.");
+    } else {
+      toast.error(res?.message ?? "Invalid OTP. Please try again.");
+    }
+  };
+
+  if (verified) {
+    return (
+      <div className="flex items-center gap-2 rounded-2xl bg-emerald-50 px-3.5 py-2.5 text-xs font-semibold text-emerald-700 shadow-soft">
+        <ShieldCheck className="h-4 w-4" /> Parent or guardian verified
+      </div>
+    );
+  }
+
+  return (
+    <div className="space-y-2 rounded-2xl border border-lavender-deep/20 bg-lavender/30 p-3">
+      <p className="text-xs font-semibold text-foreground/80">Parent or guardian consent *</p>
+      <p className="text-[11px] text-muted-foreground">
+        For users aged 18 or under, a parent or guardian needs to confirm with an OTP.
+      </p>
+      <div className="flex gap-1.5">
+        {(["mobile", "email"] as const).map((m) => (
+          <button
+            key={m}
+            type="button"
+            onClick={() => { setMethod(m); changeContact(""); }}
+            className={`rounded-full px-3 py-1 text-[11px] font-semibold transition cursor-pointer ${
+              method === m ? "bg-lavender-deep text-white" : "bg-white/90 text-foreground/70"
+            }`}
+          >
+            {m === "mobile" ? "Parent's mobile" : "Parent's email"}
+          </button>
+        ))}
+      </div>
+      <div className="flex gap-2">
+        <Input
+          type={method === "mobile" ? "tel" : "email"}
+          inputMode={method === "mobile" ? "numeric" : "email"}
+          maxLength={method === "mobile" ? 10 : 255}
+          value={contact}
+          onChange={(e) => changeContact(method === "mobile" ? e.target.value.replace(/\D/g, "") : e.target.value)}
+          placeholder={method === "mobile" ? "10-digit mobile number" : "parent@example.com"}
+          className={fieldClass}
+        />
+        <Button
+          type="button"
+          onClick={send}
+          disabled={sending}
+          className="h-10.5 shrink-0 rounded-2xl bg-lavender-deep px-3.5 text-xs font-semibold text-white cursor-pointer"
+        >
+          {sending ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : sessionId ? "Resend" : "Send OTP"}
+        </Button>
+      </div>
+      {sessionId && (
+        <div className="flex gap-2">
+          <Input
+            inputMode="numeric"
+            maxLength={6}
+            value={otp}
+            onChange={(e) => setOtp(e.target.value.replace(/\D/g, ""))}
+            placeholder="Enter 6-digit OTP"
+            className={fieldClass}
+          />
+          <Button
+            type="button"
+            onClick={verify}
+            disabled={verifying}
+            className="h-10.5 shrink-0 rounded-2xl bg-gradient-brand px-3.5 text-xs font-semibold text-white cursor-pointer"
+          >
+            {verifying ? <LoaderCircle className="h-3.5 w-3.5 animate-spin" /> : "Verify"}
+          </Button>
+        </div>
+      )}
+    </div>
   );
 }
 

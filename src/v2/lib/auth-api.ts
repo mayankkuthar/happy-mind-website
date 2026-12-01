@@ -39,6 +39,8 @@ const E = {
   signUp: "/api/v1/signup",
   login: "/api/v1/login",
   editProfile: "/api/v1/edit-profile",
+  guardianSendOtp: "/api/v1/guardian-verification",
+  guardianVerifyOtp: "/api/v1/verify-guardian-otp",
 } as const;
 
 // ---------------------------------------------------------------------------
@@ -116,6 +118,7 @@ export type SignUpPayload = {
   device_token: string;      // "" for web (no FCM)
   mobile_verified_token: string;
   happimyndCode?: string;    // optional sponsor code
+  organization_id?: number;  // sponsor picked with the code (codes repeat across organisations)
 };
 
 export type SignUpResponse =
@@ -233,6 +236,29 @@ export function verifyLoginOtp(
   payload: VerifyLoginOtpPayload,
 ): Promise<VerifyLoginOtpResponse> {
   return postJson<VerifyLoginOtpResponse>(E.verifyLoginOtp, payload);
+}
+
+/**
+ * POST /api/v1/guardian-verification: sends an OTP to a parent/guardian's
+ * mobile or email (same flow as the mobile app's sign-up for users aged 10-18).
+ * `sessionId` ties the later verify call to this send.
+ */
+export function sendGuardianOtp(payload: {
+  type: "mobile" | "email";
+  sessionId: string;
+  mobile?: string;
+  email?: string;
+}): Promise<ApiResponse> {
+  return postJson<ApiResponse>(E.guardianSendOtp, {
+    type: payload.type,
+    random_unique_id: payload.sessionId,
+    ...(payload.type === "mobile" ? { mobile: payload.mobile } : { email: payload.email }),
+  });
+}
+
+/** POST /api/v1/verify-guardian-otp */
+export function verifyGuardianOtp(sessionId: string, otp: string): Promise<ApiResponse> {
+  return postJson<ApiResponse>(E.guardianVerifyOtp, { unique_id: sessionId, otp });
 }
 
 /** POST /api/v1/signup */
