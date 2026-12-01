@@ -1,4 +1,5 @@
 import { V2Link } from "@/v2/lib/router";
+import { Link } from "react-router-dom";
 import { ArrowLeft, Clock, Image as ImageIcon } from "lucide-react";
 import { DashboardShell, TopHeaderBar } from "@/v2/components/dashboard-shell";
 import { Button } from "@/v2/components/ui/button";
@@ -42,6 +43,12 @@ function ArticlesIndex() {
             Expert-written ideas and practical perspectives designed to support everyday growth -
             read at your own pace.
           </p>
+          <Link
+            to="/blog"
+            className="mt-4 inline-flex items-center gap-1 text-sm font-semibold text-primary hover:underline"
+          >
+            Browse 240+ more articles on the HappiMynd blog &rarr;
+          </Link>
         </header>
 
         {/* Vertical list: one below another */}

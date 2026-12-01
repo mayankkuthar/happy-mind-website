@@ -41,6 +41,9 @@ import SuccessPage from "@/v2/pages/checkout-success";
 import SubscriptionPage from "@/v2/pages/subscription";
 import SupportPage from "@/v2/pages/support";
 import SsoPage from "@/v2/pages/sso";
+import BlogIndexPage from "@/v2/pages/blog-index";
+import BlogPostPage from "@/v2/pages/blog-post";
+import { FaqPage, PrivacyPage, TermsPage } from "@/v2/pages/legal";
 
 function V2Layout() {
   return (
@@ -55,7 +58,8 @@ function V2Layout() {
 
 function GlobalChrome() {
   const { pathname } = useLocation();
-  if (pathname.startsWith("/v2")) return null;
+  // v2 pages (and the blog, which uses the v2 design) bring their own chrome
+  if (pathname.startsWith("/v2") || pathname === "/blog" || pathname.startsWith("/blog/") || ["/faq", "/privacy", "/terms"].includes(pathname)) return null;
   return (
     <>
       <Toaster />
@@ -81,6 +85,14 @@ const App = () => (
           <Route path="/solv" element={<Solv />} />
           <Route path="/about" element={<About />} />
           {/* ADD ALL CUSTOM ROUTES ABOVE THE CATCH-ALL "*" ROUTE */}
+          {/* Blog, FAQ, Privacy, Terms: URLs served by Laravel (SEO tags + pre-rendered text) */}
+          <Route element={<V2Layout />}>
+            <Route path="/blog" element={<BlogIndexPage />} />
+            <Route path="/blog/:slug" element={<BlogPostPage />} />
+            <Route path="/faq" element={<FaqPage />} />
+            <Route path="/privacy" element={<PrivacyPage />} />
+            <Route path="/terms" element={<TermsPage />} />
+          </Route>
           <Route path="/v2" element={<V2Layout />}>
             <Route index element={<DashboardPage />} />
             <Route path="login" element={<LoginPage />} />

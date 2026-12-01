@@ -160,6 +160,11 @@ const Footer = () => {
                 </Link>
               </li>
               <li>
+                <a href="/blog" className="hover:text-primary transition-colors">
+                  Blog
+                </a>
+              </li>
+              <li>
                 <a
                   href="#"
                   onClick={(e) => {

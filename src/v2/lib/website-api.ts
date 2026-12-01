@@ -557,6 +557,61 @@ export async function fetchOrganizerList(): Promise<OrganizerItem[]> {
   return Array.isArray(data) ? data : [];
 }
 
+// ─── Blog (old HappiMynd articles, kept at /blog/<slug>) ─────────────────────
+
+export type BlogCard = {
+  id: number;
+  title: string;
+  slug: string;
+  image: string | null;
+  excerpt: string;
+  read_minutes: number;
+  featured: boolean;
+  published_at: string | null;
+};
+
+export type BlogArticle = BlogCard & { html: string; updated_at: string | null };
+
+/** GET /api/v1/website/articles — every public blog post, newest first. */
+export async function fetchBlogPosts(): Promise<BlogCard[]> {
+  const raw = await apiGet<{ data?: BlogCard[] }>("/api/v1/website/articles");
+  return Array.isArray(raw?.data) ? raw.data : [];
+}
+
+/** GET /api/v1/website/articles/{slug} — one post (null when it doesn't exist). */
+export async function fetchBlogPost(
+  slug: string,
+): Promise<{ article: BlogArticle; related: BlogCard[] } | null> {
+  try {
+    const raw = await apiGet<{ data?: { article: BlogArticle; related: BlogCard[] } }>(
+      `/api/v1/website/articles/${encodeURIComponent(slug)}`,
+    );
+    return raw?.data ?? null;
+  } catch (e) {
+    if (e instanceof Error && /not found/i.test(e.message)) return null;
+    throw e;
+  }
+}
+
+// ─── FAQ / Privacy / Terms ───────────────────────────────────────────────────
+
+export type LegalSection = { id: number; anchor: string; title: string; html: string };
+export type LegalDocument = { title: string; updated_at: string | null; sections: LegalSection[] };
+export type FaqItem = { id: number; question: string; answer_html: string };
+export type FaqContent = { general: FaqItem[]; organization: FaqItem[] };
+
+/** GET /api/v1/website/legal/{privacy|terms} */
+export async function fetchLegalDocument(page: "privacy" | "terms"): Promise<LegalDocument> {
+  const raw = await apiGet<{ data: LegalDocument }>(`/api/v1/website/legal/${page}`);
+  return raw.data;
+}
+
+/** GET /api/v1/website/legal/faq */
+export async function fetchFaq(): Promise<FaqContent> {
+  const raw = await apiGet<{ data: FaqContent }>("/api/v1/website/legal/faq");
+  return raw.data;
+}
+
 /** GET /api/v1/user-profile — Profile types for sponsor/individual signup dropdown. */
 export async function fetchUserProfileList(): Promise<UserProfileItem[]> {
   const raw = await apiGet<unknown>("/api/v1/user-profile");

@@ -1,4 +1,5 @@
 import { V2Link } from "@/v2/lib/router";
+import { Link } from "react-router-dom";
 import { QUIZZARD_SSO_URL } from "@/v2/lib/sso-links";
 import { useState, useRef, useEffect } from "react";
 import { ArrowLeft, BookOpen, Headphones, CirclePlay, Lightbulb, Clock, Image, Play, Sparkles, ChevronLeft, ChevronRight, Pause, X } from "lucide-react";
@@ -723,6 +724,12 @@ function ResourcesPage() {
             >
               View all
             </V2Link>
+            <Link
+              to="/blog"
+              className="inline-flex shrink-0 items-center gap-1 text-sm font-semibold text-primary hover:underline"
+            >
+              Blog
+            </Link>
             <div className="hidden sm:flex items-center gap-1.5 shrink-0">
               <button
                 onClick={() => scrollContainer(articlesScrollRef, "left")}
