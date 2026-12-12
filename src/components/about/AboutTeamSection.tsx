@@ -56,19 +56,19 @@ const mainTeamMembers: TeamMember[] = [
     linkedin: "#",
   },
   {
-    name: "Dr. Neeraj Tripathi",
-    role: "Co-Founder",
-    description:
-      "U.K. Based Senior Psychiatrist | 20 Yrs. Exp. | Global Research Expert",
-    image: neerajTripathiImage,
-    linkedin: "#",
-  },
-  {
     name: "Dr. Geetu Sisodia",
     role: "Head of Psychology",
     description:
       "Ph.D. (Psychology) | 18+ Yrs. Exp. | Child, Adolescent & Parenting Counselling",
     image: geetuSisodiaImage,
+    linkedin: "#",
+  },
+  {
+    name: "Dr. Neeraj Tripathi",
+    role: "Co-Founder",
+    description:
+      "U.K. Based Senior Psychiatrist | 20 Yrs. Exp. | Global Research Expert",
+    image: neerajTripathiImage,
     linkedin: "#",
   },
 ];
