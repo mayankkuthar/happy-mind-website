@@ -4,6 +4,7 @@ import { fetchPsychologists, type ApiPsychologist } from "@/v2/lib/website-api";
 import amitRathiImage from "@/assets/team/1630081769-amit_rathi.png";
 import raviKantImage from "@/assets/team/1630082349-ravi_kant.png";
 import neerajTripathiImage from "@/assets/team/1630092178-neeraj_tripathi.png";
+import geetuSisodiaImage from "@/assets/team/geetu-sisodia.jpg";
 import rajivPareenjaImage from "@/assets/team/rajiv-pareenja.png";
 import kamleshSinghImage from "@/assets/team/kamlesh-singh.png";
 import chandanaMImage from "@/assets/team/chandana-m.png";
@@ -60,6 +61,14 @@ const mainTeamMembers: TeamMember[] = [
     description:
       "U.K. Based Senior Psychiatrist | 20 Yrs. Exp. | Global Research Expert",
     image: neerajTripathiImage,
+    linkedin: "#",
+  },
+  {
+    name: "Dr. Geetu Sisodia",
+    role: "Head of Psychology",
+    description:
+      "Ph.D. (Psychology) | 18+ Yrs. Exp. | Child, Adolescent & Parenting Counselling",
+    image: geetuSisodiaImage,
     linkedin: "#",
   },
 ];
@@ -447,8 +456,8 @@ const AboutTeamSection = () => {
           <span className="mt-3 block h-0.5 w-16 mx-auto rounded-full bg-primary/40" />
         </div>
 
-        {/* First line: 3 Core Team Members */}
-        <div className="grid grid-cols-1 sm:grid-cols-3 gap-8 md:gap-10 max-w-5xl mx-auto mb-20">
+        {/* First line: 4 Founding Team Members */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 max-w-6xl mx-auto mb-20">
           {mainTeamMembers.map((member, index) => (
             <div key={index} className="text-center group">
               {/* Photo Container */}
