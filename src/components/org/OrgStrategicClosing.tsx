@@ -57,7 +57,7 @@ const OrgStrategicClosing = () => {
             <Mail className="w-4 h-4" />
             <span>info@happimynd.com</span>
           </a>
-          <a href="tel:+918860393400" className="flex items-center gap-2 text-foreground hover:text-primary transition-colors">
+          <a href="tel:+919136899581" className="flex items-center gap-2 text-foreground hover:text-primary transition-colors">
             <Phone className="w-4 h-4" />
             <span>+91 9136899581</span>
           </a>

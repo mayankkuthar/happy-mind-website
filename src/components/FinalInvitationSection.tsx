@@ -67,7 +67,7 @@ const FinalInvitationSection = () => {
             <span>info@happimynd.com</span>
           </a>
           <a
-            href="tel:+918860393400"
+            href="tel:+919136899581"
             className="flex items-center gap-2 text-foreground hover:text-primary transition-colors"
           >
             <Phone className="w-4 h-4" />
