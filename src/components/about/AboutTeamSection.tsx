@@ -57,6 +57,14 @@ const mainTeamMembers: TeamMember[] = [
     linkedin: "#",
   },
   {
+    name: "Dr. Neeraj Tripathi",
+    role: "Co-Founder",
+    description:
+      "U.K. Based Senior Psychiatrist | 20 Yrs. Exp. | Global Research Expert",
+    image: neerajTripathiImage,
+    linkedin: "#",
+  },
+  {
     name: "Dr. Geetu Sisodia",
     role: "Head of Psychology",
     description:
@@ -70,14 +78,6 @@ const mainTeamMembers: TeamMember[] = [
     description:
       "33+ Yrs. Exp. | ICF Certified Coach | LIMRA Certified Master Trainer | NLP Practitioner",
     image: vedHarshImage,
-    linkedin: "#",
-  },
-  {
-    name: "Dr. Neeraj Tripathi",
-    role: "Co-Founder",
-    description:
-      "U.K. Based Senior Psychiatrist | 20 Yrs. Exp. | Global Research Expert",
-    image: neerajTripathiImage,
     linkedin: "#",
   },
 ];
