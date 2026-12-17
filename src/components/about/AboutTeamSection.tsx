@@ -5,6 +5,7 @@ import amitRathiImage from "@/assets/team/1630081769-amit_rathi.png";
 import raviKantImage from "@/assets/team/1630082349-ravi_kant.png";
 import neerajTripathiImage from "@/assets/team/1630092178-neeraj_tripathi.png";
 import geetuSisodiaImage from "@/assets/team/geetu-sisodia.jpg";
+import vedHarshImage from "@/assets/team/ved-harsh.jpg";
 import rajivPareenjaImage from "@/assets/team/rajiv-pareenja.png";
 import kamleshSinghImage from "@/assets/team/kamlesh-singh.png";
 import chandanaMImage from "@/assets/team/chandana-m.png";
@@ -61,6 +62,14 @@ const mainTeamMembers: TeamMember[] = [
     description:
       "Ph.D. (Psychology) | 18+ Yrs. Exp. | Child, Adolescent & Parenting Counselling",
     image: geetuSisodiaImage,
+    linkedin: "#",
+  },
+  {
+    name: "Ved Harsh",
+    role: "Leadership Coach & Master Trainer",
+    description:
+      "33+ Yrs. Exp. | ICF Certified Coach | LIMRA Certified Master Trainer | NLP Practitioner",
+    image: vedHarshImage,
     linkedin: "#",
   },
   {
@@ -456,10 +465,18 @@ const AboutTeamSection = () => {
           <span className="mt-3 block h-0.5 w-16 mx-auto rounded-full bg-primary/40" />
         </div>
 
-        {/* First line: 4 Founding Team Members */}
-        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-8 md:gap-10 max-w-6xl mx-auto mb-20">
+        {/* First line: 5 Founding Team Members */}
+        <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-8 md:gap-10 max-w-7xl mx-auto mb-20">
           {mainTeamMembers.map((member, index) => (
-            <div key={index} className="text-center group">
+            <div
+              key={index}
+              className={`text-center group${
+                // With 2 columns, a lone last card is centred instead of left-aligned.
+                index === mainTeamMembers.length - 1 && mainTeamMembers.length % 2 === 1
+                  ? " sm:col-span-2 lg:col-span-1"
+                  : ""
+              }`}
+            >
               {/* Photo Container */}
               <div className="relative mb-5 mx-auto w-36 h-36 sm:w-44 sm:h-44 md:w-48 md:h-48">
                 <div className="w-full h-full rounded-full overflow-hidden border-4 border-primary/20 group-hover:border-primary/40 group-hover:scale-105 transition-all duration-300 shadow-md group-hover:shadow-lg">
