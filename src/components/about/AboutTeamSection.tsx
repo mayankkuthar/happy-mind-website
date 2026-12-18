@@ -31,7 +31,7 @@ import shraddhaYadavImage from "@/assets/team/shraddha-yadav.png";
 type TeamMember = {
   name: string;
   role: string;
-  description: string;
+  description?: string;
   image: string;
   linkedin?: string;
 };
@@ -43,7 +43,7 @@ type GrowthCoach = Omit<TeamMember, "image" | "linkedin"> & { image?: string };
 const mainTeamMembers: TeamMember[] = [
   {
     name: "Amit Rathi",
-    role: "Founder",
+    role: "Promoter & Founder",
     description:
       "CXO Leader | 2.5 Decades Exp. | IIM Alumni | Conscious Leadership Coach",
     image: amitRathiImage,
@@ -74,9 +74,7 @@ const mainTeamMembers: TeamMember[] = [
   },
   {
     name: "Ved Harsh",
-    role: "Leadership Coach & Master Trainer",
-    description:
-      "33+ Yrs. Exp. | ICF Certified Coach | LIMRA Certified Master Trainer | NLP Practitioner",
+    role: "Head of Corporate Relations",
     image: vedHarshImage,
     linkedin: "#",
   },
@@ -495,9 +493,11 @@ const AboutTeamSection = () => {
               <p className="text-primary text-sm sm:text-base font-semibold mb-1.5">
                 {member.role}
               </p>
-              <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">
-                {member.description}
-              </p>
+              {member.description && (
+                <p className="text-muted-foreground text-sm leading-relaxed max-w-xs mx-auto">
+                  {member.description}
+                </p>
+              )}
             </div>
           ))}
         </div>
